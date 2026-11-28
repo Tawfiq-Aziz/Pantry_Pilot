@@ -22,6 +22,14 @@ export default function Dashboard() {
             button: 'Surprise Me',
         },
         {
+        title: 'Pantry Inventory',
+        description: 'Track your food, quantities, and storage locations.',
+        icon: '🥫',
+        link: route('pantry.index'),
+        available: true,
+        button: 'Open Pantry',
+        },
+        {
             title: 'Cuisine Explorer',
             description:
                 'Explore dishes and cooking styles from different countries around the world.',
