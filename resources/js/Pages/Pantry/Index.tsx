@@ -25,7 +25,7 @@ export default function Index({ items, search }: Props) {
 
     const addForm = useForm({
         name: '',
-        quantity: '1',
+        quantity: '',
         unit: '',
         category: '',
         storage_location: '',
