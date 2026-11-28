@@ -30,4 +30,7 @@ Route::middleware('auth')->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
+//Pantry Inventory Rountes 
+Route::middleware(['auth', 'verified'])->resource('pantry', \App\Http\Controllers\PantryItemController::class)->only(['index', 'store', 'update', 'destroy']);
+
 require __DIR__.'/auth.php';
