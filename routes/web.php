@@ -1,5 +1,7 @@
 <?php
 
+use App\Http\Controllers\GroceryBudgetController;
+use App\Http\Controllers\GroceryChecklistController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipeController;
 use Illuminate\Support\Facades\Route;
@@ -32,5 +34,23 @@ Route::middleware('auth')->group(function () {
 
 //Pantry Inventory Rountes 
 Route::middleware(['auth', 'verified'])->resource('pantry', \App\Http\Controllers\PantryItemController::class)->only(['index', 'store', 'update', 'destroy']);
+
+// Grocery Checklist Routes
+Route::middleware(['auth', 'verified'])->prefix('checklist')->name('checklist.')->group(function () {
+    Route::get('/', [GroceryChecklistController::class, 'index'])->name('index');
+    Route::post('/', [GroceryChecklistController::class, 'store'])->name('store');
+    Route::put('/{groceryItem}', [GroceryChecklistController::class, 'update'])->name('update');
+    Route::patch('/{groceryItem}/toggle', [GroceryChecklistController::class, 'toggle'])->name('toggle');
+    Route::delete('/{groceryItem}', [GroceryChecklistController::class, 'destroy'])->name('destroy');
+});
+
+// Grocery Budget Planner Routes
+Route::middleware(['auth', 'verified'])->prefix('budget')->name('budget.')->group(function () {
+    Route::get('/', [GroceryBudgetController::class, 'index'])->name('index');
+    Route::put('/', [GroceryBudgetController::class, 'updateBudget'])->name('update');
+    Route::post('/items', [GroceryBudgetController::class, 'storeItem'])->name('items.store');
+    Route::put('/items/{budgetItem}', [GroceryBudgetController::class, 'updateItem'])->name('items.update');
+    Route::delete('/items/{budgetItem}', [GroceryBudgetController::class, 'destroyItem'])->name('items.destroy');
+});
 
 require __DIR__.'/auth.php';

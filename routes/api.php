@@ -1,0 +1,23 @@
+<?php
+
+use App\Http\Controllers\GroceryBudgetController;
+use App\Http\Controllers\GroceryChecklistController;
+use Illuminate\Support\Facades\Route;
+
+// Feature 1: Grocery Checklist REST API
+Route::prefix('checklist')->group(function () {
+    Route::get('/', [GroceryChecklistController::class, 'index']);
+    Route::post('/', [GroceryChecklistController::class, 'store']);
+    Route::put('/{groceryItem}', [GroceryChecklistController::class, 'update']);
+    Route::patch('/{groceryItem}/toggle', [GroceryChecklistController::class, 'toggle']);
+    Route::delete('/{groceryItem}', [GroceryChecklistController::class, 'destroy']);
+});
+
+// Feature 2: Grocery Budget Planner REST API
+Route::prefix('budget')->group(function () {
+    Route::get('/', [GroceryBudgetController::class, 'index']);
+    Route::put('/', [GroceryBudgetController::class, 'updateBudget']);
+    Route::post('/items', [GroceryBudgetController::class, 'storeItem']);
+    Route::put('/items/{budgetItem}', [GroceryBudgetController::class, 'updateItem']);
+    Route::delete('/items/{budgetItem}', [GroceryBudgetController::class, 'destroyItem']);
+});
