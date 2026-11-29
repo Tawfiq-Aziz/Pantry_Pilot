@@ -33,6 +33,30 @@ export default function Authenticated({
                                 >
                                     Dashboard
                                 </NavLink>
+                                <NavLink
+                                    href={route('pantry.index')}
+                                    active={route().current('pantry.*')}
+                                >
+                                    Pantry
+                                </NavLink>
+                                <NavLink
+                                    href={route('checklist.index')}
+                                    active={route().current('checklist.*')}
+                                >
+                                    Checklist
+                                </NavLink>
+                                <NavLink
+                                    href={route('budget.index')}
+                                    active={route().current('budget.*')}
+                                >
+                                    Budget
+                                </NavLink>
+                                <NavLink
+                                    href={route('recipes.index')}
+                                    active={route().current('recipes.*')}
+                                >
+                                    Recipes
+                                </NavLink>
                             </div>
                         </div>
 
@@ -136,6 +160,30 @@ export default function Authenticated({
                             active={route().current('dashboard')}
                         >
                             Dashboard
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('pantry.index')}
+                            active={route().current('pantry.*')}
+                        >
+                            Pantry
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('checklist.index')}
+                            active={route().current('checklist.*')}
+                        >
+                            Checklist
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('budget.index')}
+                            active={route().current('budget.*')}
+                        >
+                            Budget
+                        </ResponsiveNavLink>
+                        <ResponsiveNavLink
+                            href={route('recipes.index')}
+                            active={route().current('recipes.*')}
+                        >
+                            Recipes
                         </ResponsiveNavLink>
                     </div>
 
