@@ -7,35 +7,52 @@ use App\Http\Controllers\RecipeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
-// Redirect root to login; if already authenticated, middleware on login will send to dashboard
+// Redirect root to login
 Route::get('/', function () {
     return redirect()->route('login');
 });
 
+// Dashboard
 Route::get('/dashboard', function () {
     return Inertia::render('Dashboard');
 })->middleware(['auth', 'verified'])->name('dashboard');
 
+// Meal Calendar Route
 Route::get('/meal-calendar', function () {
     return Inertia::render('MealCalendar/Index');
 })->middleware(['auth', 'verified'])->name('meal-calendar.page');
+
+// Recipe Routes
 Route::middleware(['auth', 'verified'])->group(function () {
+
+    // Feature 1: Recipe Search
     Route::get('/recipes', [RecipeController::class, 'index'])
         ->name('recipes.index');
 
     Route::get('/recipes/search', [RecipeController::class, 'search'])
         ->name('recipes.search');
+
+    // Feature 2: Random Recipe Inspiration
     Route::get('/recipes/random', [RecipeController::class, 'random'])
-    ->name('recipes.random');
+        ->name('recipes.random');
+
+    // Recipe Details
+    Route::get('/recipes/details/{id}', [RecipeController::class, 'show'])
+        ->name('recipes.details');
 });
+
+// Profile Routes
 Route::middleware('auth')->group(function () {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 });
 
-//Pantry Inventory Rountes 
-Route::middleware(['auth', 'verified'])->resource('pantry', \App\Http\Controllers\PantryItemController::class)->only(['index', 'store', 'update', 'destroy']);
+// Pantry Inventory Routes
+Route::middleware(['auth', 'verified'])->resource(
+    'pantry',
+    \App\Http\Controllers\PantryItemController::class
+)->only(['index', 'store', 'update', 'destroy']);
 
 // Grocery Checklist Routes
 Route::middleware(['auth', 'verified'])->prefix('checklist')->name('checklist.')->group(function () {
