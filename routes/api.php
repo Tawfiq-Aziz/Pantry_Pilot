@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\GroceryBudgetController;
 use App\Http\Controllers\GroceryChecklistController;
+use App\Http\Controllers\Api\MealCalendarEntryController;
 use Illuminate\Support\Facades\Route;
 
 // Feature 1: Grocery Checklist REST API
@@ -21,3 +22,10 @@ Route::prefix('budget')->group(function () {
     Route::put('/items/{budgetItem}', [GroceryBudgetController::class, 'updateItem']);
     Route::delete('/items/{budgetItem}', [GroceryBudgetController::class, 'destroyItem']);
 });
+
+
+// Feature 4: Meal Calendar API
+Route::middleware('auth:sanctum')->apiResource(
+    'meal-calendar',
+    MealCalendarEntryController::class
+);
