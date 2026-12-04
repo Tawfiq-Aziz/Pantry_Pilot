@@ -57,6 +57,14 @@ export default function Authenticated({
                                 >
                                     Recipes
                                 </NavLink>
+
+<NavLink
+    href={route('meal-calendar.page')}
+    active={route().current('meal-calendar.*')}
+>
+    Meal Calendar
+</NavLink>
+
                             </div>
                         </div>
 
@@ -185,6 +193,12 @@ export default function Authenticated({
                         >
                             Recipes
                         </ResponsiveNavLink>
+                        <ResponsiveNavLink
+    href={route('meal-calendar.page')}
+    active={route().current('meal-calendar.*')}
+>
+    Meal Calendar
+</ResponsiveNavLink>
                     </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">
