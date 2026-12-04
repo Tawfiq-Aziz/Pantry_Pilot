@@ -12,13 +12,18 @@ interface Recipe {
     [key: string]: string | null;
 }
 
+interface Ingredient {
+    name: string;
+    measure: string;
+}
+
 interface Props {
     recipe: Recipe | null;
     error: string | null;
 }
 
 export default function Details({ recipe, error }: Props) {
-    const ingredients = [];
+    const ingredients: Ingredient[] = [];
 
     if (recipe) {
         for (let i = 1; i <= 20; i++) {
@@ -52,27 +57,28 @@ export default function Details({ recipe, error }: Props) {
                         <button
                             type="button"
                             onClick={() => window.history.back()}
-                            className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700"
+                            className="rounded-lg bg-gray-200 px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-300"
                         >
                             ← Go Back
                         </button>
 
                         <Link
                             href={route('dashboard')}
-                            className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm"
+                            className="rounded-lg bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-100"
                         >
                             Homepage
                         </Link>
 
+                        {/* Use an existing route on main */}
                         <Link
-                            href={route('recipes.cuisine')}
+                            href={route('recipes.index')}
                             style={{
                                 backgroundColor: '#15803d',
                                 color: '#ffffff',
                             }}
                             className="rounded-lg px-4 py-2 text-sm font-medium"
                         >
-                            Explore Cuisines
+                            Explore Recipes
                         </Link>
                     </div>
 
@@ -129,10 +135,9 @@ export default function Details({ recipe, error }: Props) {
                                             {ingredients.length} ingredients required
                                         </p>
 
-                                        {recipe.strYoutube &&
-                                            recipe.strYoutube.startsWith(
-                                                'https://www.youtube.com/'
-                                            ) && (
+                                        {recipe.strYoutube?.startsWith(
+                                            'https://www.youtube.com/'
+                                        ) && (
                                             <a
                                                 href={recipe.strYoutube}
                                                 target="_blank"
