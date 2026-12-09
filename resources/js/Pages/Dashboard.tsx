@@ -23,7 +23,7 @@ export default function Dashboard() {
         },
         {
         title: 'Pantry Inventory',
-        description: 'Track your food, quantities, and storage locations.',
+        description: 'Track your food, quantities, storage locations, and expiry dates. Expired and soon-to-expire items are highlighted.',
         icon: '🥫',
         link: route('pantry.index'),
         available: true,
