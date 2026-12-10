@@ -22,12 +22,13 @@ export default function Dashboard() {
             button: 'Surprise Me',
         },
         {
-        title: 'Pantry Inventory',
-        description: 'Track your food, quantities, storage locations, and expiry dates. Expired and soon-to-expire items are highlighted.',
-        icon: '🥫',
-        link: route('pantry.index'),
-        available: true,
-        button: 'Open Pantry',
+            title: 'Pantry Inventory',
+            description:
+                'Track your food, quantities, storage locations, and expiry dates. Expired and soon-to-expire items are highlighted.',
+            icon: '🥫',
+            link: route('pantry.index'),
+            available: true,
+            button: 'Open Pantry',
         },
         {
             title: 'Grocery Checklist',
@@ -50,11 +51,11 @@ export default function Dashboard() {
         {
             title: 'Cuisine Explorer',
             description:
-                'Explore dishes and cooking styles from different countries around the world.',
+                'Discover recipes from different cuisines around the world. Browse, search, and explore ingredients and cooking instructions.',
             icon: '🌍',
-            link: null,
-            available: false,
-            button: 'Coming Soon',
+            link: route('recipes.cuisine'),
+            available: true,
+            button: 'Explore Cuisines',
         },
         {
             title: 'Personal Recipe Book',

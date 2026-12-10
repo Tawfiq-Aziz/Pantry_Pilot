@@ -36,6 +36,10 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/recipes/random', [RecipeController::class, 'random'])
         ->name('recipes.random');
 
+    // Feature 3: Cuisine Explorer
+    Route::get('/recipes/cuisine', [RecipeController::class, 'cuisine'])
+        ->name('recipes.cuisine');
+
     // Recipe Details
     Route::get('/recipes/details/{id}', [RecipeController::class, 'show'])
         ->name('recipes.details');

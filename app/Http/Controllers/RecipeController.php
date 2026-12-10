@@ -120,4 +120,90 @@ class RecipeController extends Controller
             'error' => $error,
         ]);
     }
+
+    // Feature 3: Cuisine Explorer
+    public function cuisine(Request $request)
+    {
+        $request->validate([
+            'area' => 'nullable|string|max:100',
+        ]);
+
+        $selectedArea = trim($request->input('area') ?? '');
+
+        $cuisines = [];
+        $recipes = [];
+        $error = null;
+
+        try {
+            // Retrieve available cuisines
+            $areaResponse = Http::timeout(15)->get(
+                'https://www.themealdb.com/api/json/v1/1/list.php',
+                ['a' => 'list']
+            );
+
+            if ($areaResponse->successful()) {
+                $cuisines = $areaResponse->json()['meals'] ?? [];
+            } else {
+                $error = 'Unable to retrieve cuisines. Please try again.';
+            }
+
+            // Retrieve recipes for the selected cuisine
+            if (!empty($selectedArea)) {
+
+                // Find the selected cuisine in the API response
+                $selectedCuisine = collect($cuisines)
+                    ->firstWhere('strArea', $selectedArea);
+
+                // Retrieve the corresponding country name
+                $country = trim($selectedCuisine['strCountry'] ?? '');
+
+                // Fallback mapping for verified country names
+                $countryMapping = [
+                    'Bangladeshi' => 'Bangladesh',
+                    'Indian' => 'India',
+                ];
+
+                if (empty($country)) {
+                    $country = $countryMapping[$selectedArea]
+                        ?? $selectedArea;
+                }
+
+                // Retrieve recipes using the country name
+                $recipeResponse = Http::timeout(15)->get(
+                    'https://www.themealdb.com/api/json/v1/1/filter.php',
+                    ['a' => $country]
+                );
+
+                if ($recipeResponse->successful()) {
+                    $recipes = $recipeResponse->json()['meals'] ?? [];
+
+                    // Fall back to cuisine name if country returns no recipes
+                    if (empty($recipes) && $country !== $selectedArea) {
+                        $fallbackResponse = Http::timeout(15)->get(
+                            'https://www.themealdb.com/api/json/v1/1/filter.php',
+                            ['a' => $selectedArea]
+                        );
+
+                        if ($fallbackResponse->successful()) {
+                            $recipes = $fallbackResponse->json()['meals'] ?? [];
+                        } else {
+                            $error = 'Unable to retrieve recipes for this cuisine.';
+                        }
+                    }
+                } else {
+                    $error = 'Unable to retrieve recipes for this cuisine.';
+                }
+            }
+
+        } catch (ConnectionException $exception) {
+            $error = 'Unable to connect to the recipe service. Please try again.';
+        }
+
+        return Inertia::render('Recipes/Cuisine', [
+            'cuisines' => $cuisines,
+            'recipes' => $recipes,
+            'selectedArea' => $selectedArea,
+            'error' => $error,
+        ]);
+    }
 }
