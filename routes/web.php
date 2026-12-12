@@ -22,6 +22,10 @@ Route::get('/meal-calendar', function () {
     return Inertia::render('MealCalendar/Index');
 })->middleware(['auth', 'verified'])->name('meal-calendar.page');
 
+Route::get('/meal-journal', function () {
+    return Inertia::render('MealJournal/Index');
+})->middleware(['auth', 'verified'])->name('meal-journal.page');
+
 // Recipe Routes
 Route::middleware(['auth', 'verified'])->group(function () {
 
