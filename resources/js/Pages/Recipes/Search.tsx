@@ -1,6 +1,5 @@
-
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, useForm } from '@inertiajs/react';
+import { Head, Link, useForm } from '@inertiajs/react';
 import { FormEvent } from 'react';
 
 interface Recipe {
@@ -50,6 +49,7 @@ export default function Search({
             <div className="min-h-screen bg-gray-50 py-12">
                 <div className="mx-auto max-w-7xl px-6">
 
+                    {/* Page Heading */}
                     <div className="mb-10 text-center">
                         <h1 className="text-4xl font-bold text-gray-900">
                             Find Your Next Favourite Meal
@@ -60,6 +60,7 @@ export default function Search({
                         </p>
                     </div>
 
+                    {/* Search Form */}
                     <div className="mx-auto max-w-3xl rounded-2xl bg-white p-8 shadow-sm">
 
                         <form onSubmit={handleSearch}>
@@ -116,22 +117,26 @@ export default function Search({
                                     padding: '14px 24px',
                                     borderRadius: '8px',
                                     fontWeight: '600',
-                                    cursor: 'pointer',
+                                    cursor: processing ? 'not-allowed' : 'pointer',
                                     marginTop: '20px',
                                     border: 'none',
                                 }}
                             >
-                                {processing ? 'Searching...' : 'Search Recipes'}
+                                {processing
+                                    ? 'Searching...'
+                                    : 'Search Recipes'}
                             </button>
                         </form>
                     </div>
 
+                    {/* Error Message */}
                     {error && (
                         <p className="mt-8 text-center text-red-600">
                             {error}
                         </p>
                     )}
 
+                    {/* Search Results */}
                     <div className="mt-12">
                         {recipes.length > 0 && (
                             <>
@@ -140,10 +145,14 @@ export default function Search({
                                 </h2>
 
                                 <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
                                     {recipes.map((recipe) => (
-                                        <div
+                                        <Link
                                             key={recipe.idMeal}
-                                            className="overflow-hidden rounded-xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+                                            href={route('recipes.details', {
+                                                id: recipe.idMeal,
+                                            })}
+                                            className="group block overflow-hidden rounded-xl bg-white shadow-sm transition hover:-translate-y-1 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-green-600"
                                         >
                                             <img
                                                 src={recipe.strMealThumb}
@@ -152,7 +161,7 @@ export default function Search({
                                             />
 
                                             <div className="p-5">
-                                                <h3 className="text-lg font-semibold text-gray-900">
+                                                <h3 className="text-lg font-semibold text-gray-900 group-hover:text-green-700">
                                                     {recipe.strMeal}
                                                 </h3>
 
@@ -161,13 +170,19 @@ export default function Search({
                                                         Cuisine: {recipe.strArea}
                                                     </p>
                                                 )}
+
+                                                <p className="mt-4 font-semibold text-green-700">
+                                                    View Recipe Details →
+                                                </p>
                                             </div>
-                                        </div>
+                                        </Link>
                                     ))}
+
                                 </div>
                             </>
                         )}
 
+                        {/* No Results Message */}
                         {!error &&
                             recipes.length === 0 &&
                             (query || ingredient) && (
