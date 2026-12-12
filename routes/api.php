@@ -23,6 +23,11 @@ Route::prefix('budget')->group(function () {
     Route::delete('/items/{budgetItem}', [GroceryBudgetController::class, 'destroyItem']);
 });
 
+// Feature 3: Meal Journal API
+Route::middleware('auth:sanctum')->apiResource(
+    'meal-journal',
+    \App\Http\Controllers\Api\MealJournalEntryController::class
+);
 
 // Feature 4: Meal Calendar API
 Route::middleware('auth:sanctum')->apiResource(

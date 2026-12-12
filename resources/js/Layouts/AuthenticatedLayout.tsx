@@ -45,6 +45,21 @@ export default function Authenticated({
                                 >
                                     Checklist
                                 </NavLink>
+
+                                <NavLink
+                                    href={route('meal-calendar.page')}
+                                    active={route().current('meal-calendar.*')}
+                                >
+                                    Meal Calendar
+                                </NavLink>
+
+                                <NavLink
+                                    href={route('meal-journal.page')}
+                                    active={route().current('meal-journal.*')}
+                                >
+                                    Meal Journal
+                                </NavLink>
+
                                 <NavLink
                                     href={route('budget.index')}
                                     active={route().current('budget.*')}
@@ -129,7 +144,7 @@ export default function Authenticated({
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
                                         strokeWidth="2"
-                                        d="M4 6h16M4 12h16M4 18h16"
+                                        d="M4 6h16M4 12h16M4 h16"
                                     />
                                     <path
                                         className={
@@ -173,6 +188,21 @@ export default function Authenticated({
                         >
                             Checklist
                         </ResponsiveNavLink>
+
+                        <ResponsiveNavLink
+                            href={route('meal-calendar.page')}
+                            active={route().current('meal-calendar.*')}
+                        >
+                            Meal Calendar
+                        </ResponsiveNavLink>
+
+                        <ResponsiveNavLink
+                            href={route('meal-journal.page')}
+                            active={route().current('meal-journal.*')}
+                        >
+                            Meal Journal
+                        </ResponsiveNavLink>
+
                         <ResponsiveNavLink
                             href={route('budget.index')}
                             active={route().current('budget.*')}

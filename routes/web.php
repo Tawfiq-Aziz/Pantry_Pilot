@@ -19,6 +19,11 @@ Route::get('/dashboard', function () {
 Route::get('/meal-calendar', function () {
     return Inertia::render('MealCalendar/Index');
 })->middleware(['auth', 'verified'])->name('meal-calendar.page');
+
+Route::get('/meal-journal', function () {
+    return Inertia::render('MealJournal/Index');
+})->middleware(['auth', 'verified'])->name('meal-journal.page');
+
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/recipes', [RecipeController::class, 'index'])
         ->name('recipes.index');
