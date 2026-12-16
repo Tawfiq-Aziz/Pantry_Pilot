@@ -10,6 +10,10 @@ A modern kitchen and grocery management platform built with **Laravel**, **React
 |:---:|:---:|
 | ![Sign in page](docs/screenshots/login.jpg) | ![Create account page](docs/screenshots/register.jpg) |
 
+| Home page |
+|:---:|
+| ![Home page](docs/screenshots/home.jpg) |
+
 ---
 
 ## Tech Stack
