@@ -31,22 +31,13 @@ export default function Dashboard() {
             button: 'Open Pantry',
         },
         {
-            title: 'Grocery Checklist',
+            title: 'Grocery Checklist & Budget',
             description:
-                'Add grocery items, group them by category, and mark purchases as completed.',
+                'Set a budget, estimate grocery costs, and check off items as you shop.',
             icon: '🛒',
             link: route('checklist.index'),
             available: true,
-            button: 'Open Checklist',
-        },
-        {
-            title: 'Grocery Budget Planner',
-            description:
-                'Enter expected prices and quantities, calculate costs, and compare with your budget.',
-            icon: '💰',
-            link: route('budget.index'),
-            available: true,
-            button: 'Plan Budget',
+            button: 'Open Groceries',
         },
         {
             title: 'Cuisine Explorer',

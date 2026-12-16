@@ -3,10 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ResolvesApiUser;
-use App\Models\BudgetItem;
+use App\Models\GroceryItem;
 use App\Models\GroceryBudget;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 
 class GroceryBudgetController extends Controller
 {
@@ -24,18 +23,16 @@ class GroceryBudgetController extends Controller
 
     private function buildBudgetPayload(int $userId): array
     {
-        $budget = GroceryBudget::firstOrCreate(
-            ['user_id' => $userId],
-            ['available_budget' => 0]
-        );
+        $budget = GroceryBudget::where('user_id', $userId)->value('available_budget');
 
-        $items = BudgetItem::where('user_id', $userId)
+        $items = GroceryItem::where('user_id', $userId)
+            ->whereNotNull('expected_price')
             ->orderBy('category')
             ->orderBy('name')
             ->get();
 
-        $totalEstimated = round($items->sum(fn (BudgetItem $item) => $item->estimated_cost), 2);
-        $available = round((float) $budget->available_budget, 2);
+        $totalEstimated = round($items->sum(fn (GroceryItem $item) => $item->estimated_cost), 2);
+        $available = round((float) $budget, 2);
         $remaining = round($available - $totalEstimated, 2);
 
         return [
@@ -50,13 +47,11 @@ class GroceryBudgetController extends Controller
     public function index(Request $request)
     {
         $userId = $this->resolveUserId($request);
-        $payload = $this->buildBudgetPayload($userId);
-
         if ($this->wantsJson($request)) {
-            return response()->json($payload);
+            return response()->json($this->buildBudgetPayload($userId));
         }
 
-        return Inertia::render('Budget/Index', $payload);
+        return redirect()->route('checklist.index');
     }
 
     public function updateBudget(Request $request)
@@ -78,7 +73,7 @@ class GroceryBudgetController extends Controller
             ]);
         }
 
-        return redirect()->route('budget.index');
+        return redirect()->route('checklist.index');
     }
 
     public function storeItem(Request $request)
@@ -87,7 +82,7 @@ class GroceryBudgetController extends Controller
         $data = $request->validate($this->itemRules());
         $data['user_id'] = $userId;
 
-        $item = BudgetItem::create($data);
+        $item = GroceryItem::create($data);
 
         if ($this->wantsJson($request)) {
             return response()->json([
@@ -97,10 +92,10 @@ class GroceryBudgetController extends Controller
             ], 201);
         }
 
-        return redirect()->route('budget.index');
+        return redirect()->route('checklist.index');
     }
 
-    public function updateItem(Request $request, BudgetItem $budgetItem)
+    public function updateItem(Request $request, GroceryItem $budgetItem)
     {
         $userId = $this->resolveUserId($request);
         $this->ensureOwned($budgetItem->user_id, $userId);
@@ -115,15 +110,15 @@ class GroceryBudgetController extends Controller
             ]);
         }
 
-        return redirect()->route('budget.index');
+        return redirect()->route('checklist.index');
     }
 
-    public function destroyItem(Request $request, BudgetItem $budgetItem)
+    public function destroyItem(Request $request, GroceryItem $budgetItem)
     {
         $userId = $this->resolveUserId($request);
         $this->ensureOwned($budgetItem->user_id, $userId);
 
-        $budgetItem->delete();
+        $budgetItem->update(['expected_price' => null]);
 
         if ($this->wantsJson($request)) {
             return response()->json([
@@ -132,6 +127,6 @@ class GroceryBudgetController extends Controller
             ]);
         }
 
-        return redirect()->route('budget.index');
+        return redirect()->route('checklist.index');
     }
 }

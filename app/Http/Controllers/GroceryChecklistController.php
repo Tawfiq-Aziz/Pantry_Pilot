@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ResolvesApiUser;
+use App\Models\GroceryBudget;
 use App\Models\GroceryItem;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
@@ -17,6 +18,7 @@ class GroceryChecklistController extends Controller
             'name' => [$isUpdate ? 'sometimes' : 'required', 'string', 'max:255'],
             'category' => [$isUpdate ? 'sometimes' : 'required', 'string', 'max:100'],
             'quantity' => ['sometimes', 'numeric', 'min:0.01'],
+            'expected_price' => ['nullable', 'numeric', 'min:0', 'max:99999999.99'],
             'unit' => ['nullable', 'string', 'max:50'],
             'is_completed' => ['sometimes', 'boolean'],
         ];
@@ -27,9 +29,10 @@ class GroceryChecklistController extends Controller
         $userId = $this->resolveUserId($request);
         $category = trim((string) $request->query('category', ''));
 
+        $json = $this->wantsJson($request);
         $items = GroceryItem::where('user_id', $userId)
-            ->when($category !== '', fn ($q) => $q->where('category', $category))
-            ->when($request->has('completed'), function ($q) use ($request) {
+            ->when($json && $category !== '', fn ($q) => $q->where('category', $category))
+            ->when($json && $request->has('completed'), function ($q) use ($request) {
                 $q->where('is_completed', filter_var($request->query('completed'), FILTER_VALIDATE_BOOLEAN));
             })
             ->orderBy('is_completed')
@@ -37,7 +40,7 @@ class GroceryChecklistController extends Controller
             ->orderBy('name')
             ->get();
 
-        if ($this->wantsJson($request)) {
+        if ($json) {
             $completedCount = $items->where('is_completed', true)->count();
 
             return response()->json([
@@ -53,6 +56,7 @@ class GroceryChecklistController extends Controller
 
         return Inertia::render('Checklist/Index', [
             'items' => $items,
+            'available_budget' => GroceryBudget::where('user_id', $userId)->value('available_budget'),
             'activeCategory' => $category,
         ]);
     }

@@ -43,7 +43,7 @@ export default function Authenticated({
                                     href={route('checklist.index')}
                                     active={route().current('checklist.*')}
                                 >
-                                    Checklist
+                                    Groceries
                                 </NavLink>
 
                                 <NavLink
@@ -60,12 +60,6 @@ export default function Authenticated({
                                     Meal Journal
                                 </NavLink>
 
-                                <NavLink
-                                    href={route('budget.index')}
-                                    active={route().current('budget.*')}
-                                >
-                                    Budget
-                                </NavLink>
                                 <NavLink
                                     href={route('recipes.index')}
                                     active={route().current('recipes.*')}
@@ -194,7 +188,7 @@ export default function Authenticated({
                             href={route('checklist.index')}
                             active={route().current('checklist.*')}
                         >
-                            Checklist
+                            Groceries
                         </ResponsiveNavLink>
 
                         <ResponsiveNavLink
@@ -211,12 +205,6 @@ export default function Authenticated({
                             Meal Journal
                         </ResponsiveNavLink>
 
-                        <ResponsiveNavLink
-                            href={route('budget.index')}
-                            active={route().current('budget.*')}
-                        >
-                            Budget
-                        </ResponsiveNavLink>
                         <ResponsiveNavLink
                             href={route('recipes.index')}
                             active={route().current('recipes.*')}
