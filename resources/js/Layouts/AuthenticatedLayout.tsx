@@ -1,9 +1,43 @@
-import ApplicationLogo from '@/Components/ApplicationLogo';
 import Dropdown from '@/Components/Dropdown';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import { Link, usePage } from '@inertiajs/react';
 import { PropsWithChildren, ReactNode, useState } from 'react';
+
+const navigation = [
+    ['Home', 'dashboard'],
+    ['Pantry', 'pantry.index'],
+    ['Groceries', 'checklist.index'],
+    ['Meal Calendar', 'meal-calendar.page'],
+    ['Meal Journal', 'meal-journal.page'],
+    ['Recipes', 'recipes.index'],
+    ['Cuisine Explorer', 'recipes.cuisine'],
+    ['Personal Recipe Book', 'recipes.book'],
+] as const;
+
+function Navigation({ mobile = false }) {
+    const Item = mobile ? ResponsiveNavLink : NavLink;
+    return navigation.map(([label, name]) => {
+        const active =
+            route().current(name) ||
+            (name === 'recipes.index' &&
+                [
+                    'recipes.search',
+                    'recipes.details',
+                    'recipes.random',
+                ].includes(route().current() ?? ''));
+        return (
+            <Item
+                key={name}
+                href={route(name)}
+                active={active}
+                aria-current={active ? 'page' : undefined}
+            >
+                {label}
+            </Item>
+        );
+    });
+}
 
 export default function Authenticated({
     header,
@@ -17,67 +51,35 @@ export default function Authenticated({
     return (
         <div className="min-h-screen bg-gray-100">
             <nav className="border-b border-gray-100 bg-white">
-                <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+                <div className="mx-auto max-w-[1400px] px-4 sm:px-6 lg:px-8">
                     <div className="flex h-16 justify-between">
                         <div className="flex">
                             <div className="flex shrink-0 items-center">
-                                <Link href="/">
-                                    <ApplicationLogo className="block h-9 w-auto fill-current text-gray-800" />
+                                <Link
+                                    href={route('dashboard')}
+                                    className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-slate-900"
+                                >
+                                    <svg
+                                        aria-hidden="true"
+                                        className="h-8 w-8 text-green-700"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        strokeWidth="1.6"
+                                        strokeLinecap="round"
+                                        viewBox="0 0 32 32"
+                                    >
+                                        <path d="M16 30V16C16 8 21 4 30 4Q29 18 16 17M16 17Q3 18 2 4Q16 4 16 17M9 10l7 7 7-7" />
+                                    </svg>
+                                    PantryPilot
                                 </Link>
                             </div>
 
-                            <div className="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                                <NavLink
-                                    href={route('dashboard')}
-                                    active={route().current('dashboard')}
-                                >
-                                    Dashboard
-                                </NavLink>
-                                <NavLink
-                                    href={route('pantry.index')}
-                                    active={route().current('pantry.*')}
-                                >
-                                    Pantry
-                                </NavLink>
-                                <NavLink
-                                    href={route('checklist.index')}
-                                    active={route().current('checklist.*')}
-                                >
-                                    Groceries
-                                </NavLink>
-
-                                <NavLink
-                                    href={route('meal-calendar.page')}
-                                    active={route().current('meal-calendar.*')}
-                                >
-                                    Meal Calendar
-                                </NavLink>
-
-                                <NavLink
-                                    href={route('meal-journal.page')}
-                                    active={route().current('meal-journal.*')}
-                                >
-                                    Meal Journal
-                                </NavLink>
-
-                                <NavLink
-                                    href={route('recipes.index')}
-                                    active={route().current('recipes.*')}
-                                >
-                                    Recipes
-                                </NavLink>
-
-<NavLink
-    href={route('meal-calendar.page')}
-    active={route().current('meal-calendar.*')}
->
-    Meal Calendar
-</NavLink>
-
+                            <div className="ml-8 hidden gap-4 whitespace-nowrap xl:flex 2xl:gap-6">
+                                <Navigation />
                             </div>
                         </div>
 
-                        <div className="hidden sm:ms-6 sm:flex sm:items-center">
+                        <div className="hidden xl:flex xl:items-center">
                             <div className="relative ms-3">
                                 <Dropdown>
                                     <Dropdown.Trigger>
@@ -86,7 +88,9 @@ export default function Authenticated({
                                                 type="button"
                                                 className="inline-flex items-center rounded-md border border-transparent bg-white px-3 py-2 text-sm font-medium leading-4 text-gray-500 transition duration-150 ease-in-out hover:text-gray-700 focus:outline-none"
                                             >
-                                                {user.name}
+                                                <span className="max-w-28 truncate">
+                                                    {user.name}
+                                                </span>
 
                                                 <svg
                                                     className="-me-0.5 ms-2 h-4 w-4"
@@ -122,8 +126,10 @@ export default function Authenticated({
                             </div>
                         </div>
 
-                        <div className="-me-2 flex items-center sm:hidden">
+                        <div className="-me-2 flex items-center xl:hidden">
                             <button
+                                aria-label="Toggle navigation"
+                                aria-expanded={showingNavigationDropdown}
                                 onClick={() =>
                                     setShowingNavigationDropdown(
                                         (previousState) => !previousState,
@@ -146,7 +152,7 @@ export default function Authenticated({
                                         strokeLinecap="round"
                                         strokeLinejoin="round"
                                         strokeWidth="2"
-                                        d="M4 6h16M4 12h16M4 h16"
+                                        d="M4 6h16M4 12h16M4 18h16"
                                     />
                                     <path
                                         className={
@@ -168,55 +174,11 @@ export default function Authenticated({
                 <div
                     className={
                         (showingNavigationDropdown ? 'block' : 'hidden') +
-                        ' sm:hidden'
+                        ' xl:hidden'
                     }
                 >
                     <div className="space-y-1 pb-3 pt-2">
-                        <ResponsiveNavLink
-                            href={route('dashboard')}
-                            active={route().current('dashboard')}
-                        >
-                            Dashboard
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            href={route('pantry.index')}
-                            active={route().current('pantry.*')}
-                        >
-                            Pantry
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-                            href={route('checklist.index')}
-                            active={route().current('checklist.*')}
-                        >
-                            Groceries
-                        </ResponsiveNavLink>
-
-                        <ResponsiveNavLink
-                            href={route('meal-calendar.page')}
-                            active={route().current('meal-calendar.*')}
-                        >
-                            Meal Calendar
-                        </ResponsiveNavLink>
-
-                        <ResponsiveNavLink
-                            href={route('meal-journal.page')}
-                            active={route().current('meal-journal.*')}
-                        >
-                            Meal Journal
-                        </ResponsiveNavLink>
-
-                        <ResponsiveNavLink
-                            href={route('recipes.index')}
-                            active={route().current('recipes.*')}
-                        >
-                            Recipes
-                        </ResponsiveNavLink>
-                        <ResponsiveNavLink
-    href={route('meal-calendar.page')}
-    active={route().current('meal-calendar.*')}
->
-    Meal Calendar
-</ResponsiveNavLink>
+                        <Navigation mobile />
                     </div>
 
                     <div className="border-t border-gray-200 pb-1 pt-4">

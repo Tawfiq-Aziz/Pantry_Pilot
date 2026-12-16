@@ -5,7 +5,7 @@ import { FormEventHandler, useState } from 'react';
 type ExpiryStatus = 'expired' | 'expiring_soon' | 'fresh' | 'no_date';
 type ExpiryFilter = 'all' | ExpiryStatus;
 
-interface PantryItem {
+export interface PantryItem {
     id: number;
     name: string;
     quantity: string | number;
