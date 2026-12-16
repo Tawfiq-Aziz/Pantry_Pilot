@@ -60,11 +60,11 @@ export default function Dashboard() {
         {
             title: 'Personal Recipe Book',
             description:
-                'Save your favourite recipes and keep all your cooking ideas in one place.',
+                'Save your favourite recipes, search your personal collection, revisit cooking instructions, and manage your own cookbook.',
             icon: '📖',
-            link: null,
-            available: false,
-            button: 'Coming Soon',
+            link: route('recipes.book'),
+            available: true,
+            button: 'Open Recipe Book',
         },
     ];
 

@@ -4,6 +4,7 @@ use App\Http\Controllers\GroceryBudgetController;
 use App\Http\Controllers\GroceryChecklistController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipeController;
+use App\Http\Controllers\SavedRecipeController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -22,6 +23,7 @@ Route::get('/meal-calendar', function () {
     return Inertia::render('MealCalendar/Index');
 })->middleware(['auth', 'verified'])->name('meal-calendar.page');
 
+// Meal Journal Route
 Route::get('/meal-journal', function () {
     return Inertia::render('MealJournal/Index');
 })->middleware(['auth', 'verified'])->name('meal-journal.page');
@@ -43,6 +45,16 @@ Route::middleware(['auth', 'verified'])->group(function () {
     // Feature 3: Cuisine Explorer
     Route::get('/recipes/cuisine', [RecipeController::class, 'cuisine'])
         ->name('recipes.cuisine');
+
+    // Feature 4: Personal Recipe Book
+    Route::get('/recipes/book', [SavedRecipeController::class, 'index'])
+        ->name('recipes.book');
+
+    Route::post('/recipes/book', [SavedRecipeController::class, 'store'])
+        ->name('recipes.book.store');
+
+    Route::delete('/recipes/book/{mealId}', [SavedRecipeController::class, 'destroy'])
+        ->name('recipes.book.destroy');
 
     // Recipe Details
     Route::get('/recipes/details/{id}', [RecipeController::class, 'show'])

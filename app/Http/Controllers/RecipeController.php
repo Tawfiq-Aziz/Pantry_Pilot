@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\SavedRecipe;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Http\Client\ConnectionException;
@@ -91,10 +92,11 @@ class RecipeController extends Controller
     }
 
     // Retrieve full recipe details using recipe ID
-    public function show(string $id)
+    public function show(Request $request, string $id)
     {
         $recipe = null;
         $error = null;
+        $isSaved = false;
 
         try {
             $response = Http::timeout(15)->get(
@@ -107,6 +109,14 @@ class RecipeController extends Controller
 
                 if (!$recipe) {
                     $error = 'Recipe not found.';
+                } else {
+                    // Feature 4: Check if the user has saved this recipe
+                    $isSaved = SavedRecipe::where(
+                        'user_id',
+                        $request->user()->id
+                    )
+                        ->where('meal_id', $recipe['idMeal'])
+                        ->exists();
                 }
             } else {
                 $error = 'Unable to retrieve recipe details.';
@@ -118,6 +128,7 @@ class RecipeController extends Controller
         return Inertia::render('Recipes/Details', [
             'recipe' => $recipe,
             'error' => $error,
+            'isSaved' => $isSaved,
         ]);
     }
 

@@ -1,5 +1,6 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head, Link } from '@inertiajs/react';
+import { Head, Link, router } from '@inertiajs/react';
+import { useState } from 'react';
 
 interface Recipe {
     idMeal: string;
@@ -20,9 +21,18 @@ interface Ingredient {
 interface Props {
     recipe: Recipe | null;
     error: string | null;
+    isSaved: boolean;
 }
 
-export default function Details({ recipe, error }: Props) {
+export default function Details({
+    recipe,
+    error,
+    isSaved = false,
+}: Props) {
+    const [processing, setProcessing] = useState(false);
+    const [successMessage, setSuccessMessage] = useState('');
+    const [actionError, setActionError] = useState('');
+
     const ingredients: Ingredient[] = [];
 
     if (recipe) {
@@ -38,6 +48,84 @@ export default function Details({ recipe, error }: Props) {
             }
         }
     }
+
+    // Feature 4: Save a recipe to Personal Recipe Book
+    const saveRecipe = () => {
+        if (!recipe || processing || isSaved) return;
+
+        setProcessing(true);
+        setSuccessMessage('');
+        setActionError('');
+
+        router.post(
+            route('recipes.book.store'),
+            {
+                meal_id: recipe.idMeal,
+            },
+            {
+                preserveScroll: true,
+                preserveState: true,
+
+                onSuccess: () => {
+                    setSuccessMessage(
+                        'Recipe successfully saved to your Personal Recipe Book!'
+                    );
+                },
+
+                onError: (errors) => {
+                    setActionError(
+                        errors.meal_id ||
+                            'Unable to save the recipe. Please try again.'
+                    );
+                },
+
+                onFinish: () => {
+                    setProcessing(false);
+                },
+            }
+        );
+    };
+
+    // Feature 4: Remove a recipe from Personal Recipe Book
+    const removeRecipe = () => {
+        if (!recipe || processing || !isSaved) return;
+
+        const confirmed = window.confirm(
+            'Are you sure you want to remove this recipe from your Personal Recipe Book?'
+        );
+
+        if (!confirmed) return;
+
+        setProcessing(true);
+        setSuccessMessage('');
+        setActionError('');
+
+        router.delete(
+            route('recipes.book.destroy', {
+                mealId: recipe.idMeal,
+            }),
+            {
+                preserveScroll: true,
+                preserveState: true,
+
+                onSuccess: () => {
+                    setSuccessMessage(
+                        'Recipe removed from your Personal Recipe Book.'
+                    );
+                },
+
+                onError: () => {
+                    setActionError(
+                        'Unable to remove the recipe. Please try again.'
+                    );
+                },
+
+                onFinish: () => {
+                    setProcessing(false);
+                },
+            }
+        );
+    };
 
     return (
         <AuthenticatedLayout
@@ -69,7 +157,6 @@ export default function Details({ recipe, error }: Props) {
                             Homepage
                         </Link>
 
-                        {/* Use an existing route on main */}
                         <Link
                             href={route('recipes.index')}
                             style={{
@@ -80,12 +167,42 @@ export default function Details({ recipe, error }: Props) {
                         >
                             Explore Recipes
                         </Link>
+
+                        <Link
+                            href={route('recipes.book')}
+                            className="rounded-lg border border-green-600 bg-white px-4 py-2 text-sm font-medium text-green-700 hover:bg-green-50"
+                        >
+                            📖 My Recipe Book
+                        </Link>
                     </div>
 
-                    {/* Error Message */}
+                    {/* Recipe Error Message */}
                     {error && (
-                        <div className="mb-6 rounded-lg bg-red-100 p-4 text-red-700">
+                        <div
+                            role="alert"
+                            className="mb-6 rounded-lg bg-red-100 p-4 text-red-700"
+                        >
                             {error}
+                        </div>
+                    )}
+
+                    {/* Success Message */}
+                    {successMessage && (
+                        <div
+                            role="status"
+                            className="mb-6 rounded-lg border border-green-200 bg-green-100 p-4 text-green-800"
+                        >
+                            ✅ {successMessage}
+                        </div>
+                    )}
+
+                    {/* Save or Remove Error */}
+                    {actionError && (
+                        <div
+                            role="alert"
+                            className="mb-6 rounded-lg border border-red-200 bg-red-100 p-4 text-red-700"
+                        >
+                            {actionError}
                         </div>
                     )}
 
@@ -124,6 +241,12 @@ export default function Details({ recipe, error }: Props) {
                                                     🌍 {recipe.strArea}
                                                 </span>
                                             )}
+
+                                            {isSaved && (
+                                                <span className="rounded-full bg-amber-100 px-4 py-2 text-sm font-medium text-amber-800">
+                                                    ⭐ Saved Recipe
+                                                </span>
+                                            )}
                                         </div>
 
                                         <p className="mb-6 text-gray-600">
@@ -135,6 +258,62 @@ export default function Details({ recipe, error }: Props) {
                                             {ingredients.length} ingredients required
                                         </p>
 
+                                        {/* Personal Recipe Book Section */}
+                                        <div className="mb-6 rounded-xl border border-green-200 bg-green-50 p-5">
+
+                                            <h3 className="mb-2 text-lg font-bold text-green-900">
+                                                📖 Personal Recipe Book
+                                            </h3>
+
+                                            <p className="mb-4 text-sm text-gray-600">
+                                                {isSaved
+                                                    ? 'This recipe is already in your personal collection.'
+                                                    : 'Love this recipe? Save it to your personal collection and find it anytime.'}
+                                            </p>
+
+                                            {!isSaved ? (
+                                                <button
+                                                    type="button"
+                                                    onClick={saveRecipe}
+                                                    disabled={processing}
+                                                    style={{
+                                                        backgroundColor: '#15803d',
+                                                        color: '#ffffff',
+                                                    }}
+                                                    className="w-full rounded-lg px-5 py-3 font-semibold transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                                                >
+                                                    {processing
+                                                        ? 'Saving Recipe...'
+                                                        : '♡ Save to Recipe Book'}
+                                                </button>
+                                            ) : (
+                                                <div className="space-y-3">
+                                                    <div className="rounded-lg bg-green-700 px-5 py-3 text-center font-semibold text-white">
+                                                        ✓ Saved to Recipe Book
+                                                    </div>
+
+                                                    <button
+                                                        type="button"
+                                                        onClick={removeRecipe}
+                                                        disabled={processing}
+                                                        className="w-full rounded-lg border border-red-300 bg-white px-5 py-3 font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                                                    >
+                                                        {processing
+                                                            ? 'Removing Recipe...'
+                                                            : 'Remove from Recipe Book'}
+                                                    </button>
+                                                </div>
+                                            )}
+
+                                            <Link
+                                                href={route('recipes.book')}
+                                                className="mt-3 block text-center text-sm font-semibold text-green-700 hover:underline"
+                                            >
+                                                View My Recipe Book →
+                                            </Link>
+                                        </div>
+
+                                        {/* Cooking Video */}
                                         {recipe.strYoutube?.startsWith(
                                             'https://www.youtube.com/'
                                         ) && (
