@@ -13,6 +13,7 @@ const textLink = 'font-semibold text-green-700 hover:underline';
 
 // Read the same authenticated Inertia props as the full pages without navigating.
 function usePanel<T>(url: string, component: string, fields: string) {
+    const { version } = usePage();
     const [data, setData] = useState<T>();
     const [failed, setFailed] = useState(false);
     const [attempt, setAttempt] = useState(0);
@@ -25,6 +26,7 @@ function usePanel<T>(url: string, component: string, fields: string) {
                 headers: {
                     Accept: 'text/html, application/xhtml+xml',
                     'X-Inertia': 'true',
+                    'X-Inertia-Version': version ?? '',
                     'X-Inertia-Partial-Component': component,
                     'X-Inertia-Partial-Data': fields,
                 },
@@ -38,7 +40,7 @@ function usePanel<T>(url: string, component: string, fields: string) {
                 if (!controller.signal.aborted) setFailed(true);
             });
         return () => controller.abort();
-    }, [url, component, fields, attempt]);
+    }, [url, component, fields, attempt, version]);
     function retry() {
         setData(undefined);
         setFailed(false);
