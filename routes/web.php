@@ -5,6 +5,7 @@ use App\Http\Controllers\GroceryChecklistController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\SavedRecipeController;
+use App\Http\Controllers\ShoppingWeatherController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
@@ -81,6 +82,11 @@ Route::middleware(['auth', 'verified'])->prefix('checklist')->name('checklist.')
     Route::put('/{groceryItem}', [GroceryChecklistController::class, 'update'])->name('update');
     Route::patch('/{groceryItem}/toggle', [GroceryChecklistController::class, 'toggle'])->name('toggle');
     Route::delete('/{groceryItem}', [GroceryChecklistController::class, 'destroy'])->name('destroy');
+});
+
+Route::middleware(['auth', 'verified', 'throttle:60,1'])->prefix('checklist/weather')->name('weather.')->group(function () {
+    Route::get('/cities', [ShoppingWeatherController::class, 'cities'])->name('cities');
+    Route::get('/forecast', [ShoppingWeatherController::class, 'forecast'])->name('forecast');
 });
 
 // Grocery Budget Planner Routes
