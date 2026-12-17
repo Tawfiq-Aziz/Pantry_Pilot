@@ -20,6 +20,7 @@ function Navigation({ mobile = false }) {
     return navigation.map(([label, name]) => {
         const active =
             route().current(name) ||
+            (name === 'checklist.index' && route().current('checklist.reports')) ||
             (name === 'recipes.index' &&
                 [
                     'recipes.search',

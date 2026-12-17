@@ -4,6 +4,7 @@ import { Head, Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
 import { useEffect, useState } from 'react';
 import type { GroceryItem } from './Checklist/Index';
+import { today } from './Checklist/Purchases';
 import type { PantryItem } from './Pantry/Index';
 import type { Recipe } from './Recipes/Random';
 
@@ -218,7 +219,12 @@ function Groceries() {
     const { data, status } = usePanel<{
         items: GroceryItem[];
         available_budget: number | null;
-    }>(route('checklist.index'), 'Checklist/Index', 'items,available_budget');
+        monthSpent: number;
+    }>(
+        route('checklist.index', { month: today() }),
+        'Checklist/Index',
+        'items,available_budget,monthSpent',
+    );
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState(false);
     const [changes, setChanges] = useState<Record<number, boolean>>({});
@@ -337,6 +343,15 @@ function Groceries() {
                             ? 'Open list'
                             : 'Start a grocery list'}{' '}
                         →
+                    </Link>
+                    <Link
+                        className="mt-3 flex justify-between gap-2 border-t border-slate-100 pt-3 text-sm text-slate-600 hover:underline"
+                        href={route('checklist.reports', { date: today() })}
+                    >
+                        This month{' '}
+                        <strong className="text-green-700">
+                            {money(data.monthSpent / 100)} spent →
+                        </strong>
                     </Link>
                     {data.items.some(
                         (item) => !(changes[item.id] ?? item.is_completed),

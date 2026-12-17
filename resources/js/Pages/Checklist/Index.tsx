@@ -2,6 +2,11 @@ import ShoppingForecast from '@/Components/ShoppingForecast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, useForm } from '@inertiajs/react';
 import { FormEventHandler, useMemo, useState } from 'react';
+import {
+    categories as CATEGORIES,
+    GroceryTabs,
+    PurchaseButton,
+} from './Purchases';
 
 export interface GroceryItem {
     id: number;
@@ -19,18 +24,6 @@ interface Props {
     items: GroceryItem[];
     activeCategory: string;
 }
-
-const CATEGORIES = [
-    'Produce',
-    'Dairy & Eggs',
-    'Meat & Seafood',
-    'Bakery',
-    'Pantry Staples',
-    'Beverages',
-    'Snacks',
-    'Household',
-    'Other',
-];
 
 const inputClass =
     'w-full rounded-lg border border-gray-300 px-3 py-2 text-sm focus:border-green-700 focus:ring-green-700';
@@ -237,6 +230,14 @@ export default function Index({
 
             <div className="min-h-screen bg-gray-50 py-8">
                 <div className="mx-auto max-w-6xl space-y-6 px-4 sm:px-6 lg:px-8">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <GroceryTabs />
+                        {completedCount > 0 && (
+                            <PurchaseButton
+                                checked={items.filter((i) => i.is_completed)}
+                            />
+                        )}
+                    </div>
                     <section className="grid items-center gap-4 rounded-2xl bg-white p-6 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
                         <form
                             className="sm:col-span-2"
