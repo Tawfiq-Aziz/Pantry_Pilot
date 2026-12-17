@@ -30,6 +30,14 @@ Route::get('/meal-journal', function () {
     return Inertia::render('MealJournal/Index');
 })->middleware(['auth', 'verified'])->name('meal-journal.page');
 
+Route::get('/serving-calculator', function () {
+    return Inertia::render('ServingCalculator/Index');
+})->middleware(['auth', 'verified'])->name('serving-calculator');
+
+Route::get('/cooking-timer', function () {
+    return Inertia::render('CookingTimer/Index');
+})->middleware(['auth', 'verified'])->name('cooking-timer');
+
 // Recipe Routes
 Route::middleware(['auth', 'verified'])->group(function () {
 

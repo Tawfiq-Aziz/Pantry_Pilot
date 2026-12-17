@@ -10,6 +10,8 @@ const navigation = [
     ['Groceries', 'checklist.index'],
     ['Meal Calendar', 'meal-calendar.page'],
     ['Meal Journal', 'meal-journal.page'],
+    ['Serving Calculator', 'serving-calculator'],
+    ['Cooking Timer', 'cooking-timer'],
     ['Recipes', 'recipes.index'],
     ['Cuisine Explorer', 'recipes.cuisine'],
     ['Personal Recipe Book', 'recipes.book'],
@@ -20,7 +22,8 @@ function Navigation({ mobile = false }) {
     return navigation.map(([label, name]) => {
         const active =
             route().current(name) ||
-            (name === 'checklist.index' && route().current('checklist.reports')) ||
+            (name === 'checklist.index' &&
+                route().current('checklist.reports')) ||
             (name === 'recipes.index' &&
                 [
                     'recipes.search',
