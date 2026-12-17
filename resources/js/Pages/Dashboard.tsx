@@ -1,3 +1,4 @@
+import ShoppingForecast from '@/Components/ShoppingForecast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, Link, router, usePage } from '@inertiajs/react';
 import axios from 'axios';
@@ -337,6 +338,9 @@ function Groceries() {
                             : 'Start a grocery list'}{' '}
                         →
                     </Link>
+                    {data.items.some(
+                        (item) => !(changes[item.id] ?? item.is_completed),
+                    ) && <ShoppingForecast compact />}
                 </>
             )}
         </section>

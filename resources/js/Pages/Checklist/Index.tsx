@@ -1,3 +1,4 @@
+import ShoppingForecast from '@/Components/ShoppingForecast';
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
 import { Head, router, useForm } from '@inertiajs/react';
 import { FormEventHandler, useMemo, useState } from 'react';
@@ -317,6 +318,7 @@ export default function Index({
                             )}
                         </div>
                     </section>
+                    {completedCount < items.length && <ShoppingForecast />}
                     <section className="rounded-2xl bg-white p-6 shadow-sm">
                         <h3 className="mb-4 text-base font-semibold text-gray-900">
                             Add Grocery Item
