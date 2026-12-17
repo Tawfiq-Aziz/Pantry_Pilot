@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\GroceryBudgetController;
 use App\Http\Controllers\GroceryChecklistController;
+use App\Http\Controllers\GroceryPurchaseController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecipeController;
 use App\Http\Controllers\SavedRecipeController;
@@ -78,6 +79,10 @@ Route::middleware(['auth', 'verified'])->resource(
 // Grocery Checklist Routes
 Route::middleware(['auth', 'verified'])->prefix('checklist')->name('checklist.')->group(function () {
     Route::get('/', [GroceryChecklistController::class, 'index'])->name('index');
+    Route::get('/reports', [GroceryPurchaseController::class, 'index'])->name('reports');
+    Route::post('/purchases', [GroceryPurchaseController::class, 'store'])->name('purchases.store');
+    Route::put('/purchases/{purchase}', [GroceryPurchaseController::class, 'update'])->name('purchases.update');
+    Route::delete('/purchases/{purchase}', [GroceryPurchaseController::class, 'destroy'])->name('purchases.destroy');
     Route::post('/', [GroceryChecklistController::class, 'store'])->name('store');
     Route::put('/{groceryItem}', [GroceryChecklistController::class, 'update'])->name('update');
     Route::patch('/{groceryItem}/toggle', [GroceryChecklistController::class, 'toggle'])->name('toggle');

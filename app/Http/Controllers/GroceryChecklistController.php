@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Controllers\Concerns\ResolvesApiUser;
 use App\Models\GroceryBudget;
 use App\Models\GroceryItem;
+use App\Models\GroceryPurchase;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -57,6 +58,14 @@ class GroceryChecklistController extends Controller
         return Inertia::render('Checklist/Index', [
             'items' => $items,
             'available_budget' => GroceryBudget::where('user_id', $userId)->value('available_budget'),
+            'monthSpent' => Inertia::optional(function () use ($request, $userId) {
+                $date = $request->validate(['month' => 'required|date_format:Y-m-d'])['month'];
+                $start = \Illuminate\Support\Carbon::parse($date)->startOfMonth();
+
+                return (int) GroceryPurchase::where('user_id', $userId)
+                    ->whereBetween('purchased_on', [$start->toDateString(), $start->copy()->endOfMonth()->toDateString()])
+                    ->sum('total_cents');
+            }),
             'activeCategory' => $category,
         ]);
     }
