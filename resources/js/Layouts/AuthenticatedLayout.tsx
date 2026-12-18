@@ -12,6 +12,8 @@ const navigation = [
     ['Meal Journal', 'meal-journal.page'],
     ['Serving Calculator', 'serving-calculator'],
     ['Cooking Timer', 'cooking-timer'],
+    ['Barcode', 'barcode.index'],
+    
     ['Recipes', 'recipes.index'],
     ['Cuisine Explorer', 'recipes.cuisine'],
     ['Personal Recipe Book', 'recipes.book'],
