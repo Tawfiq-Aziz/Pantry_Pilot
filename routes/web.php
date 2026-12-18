@@ -10,6 +10,8 @@ use App\Http\Controllers\ShoppingWeatherController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\BarcodeLookupController;
+use App\Http\Controllers\WatchlistController;
+
 
 // Redirect root to login
 Route::get('/', function () {
@@ -116,4 +118,14 @@ Route::middleware(['auth', 'verified'])->prefix('barcode')->name('barcode.')->gr
     Route::get('/', [BarcodeLookupController::class, 'index'])->name('index');
     Route::get('/lookup', [BarcodeLookupController::class, 'lookup'])->name('lookup');
 });
+// Low-Stock Watchlist Routes
+Route::middleware(['auth', 'verified'])->prefix('watchlist')->name('watchlist.')->group(function () {
+    Route::get('/', [WatchlistController::class, 'index'])->name('index');
+    Route::post('/', [WatchlistController::class, 'store'])->name('store');
+    Route::put('/{watchlistItem}', [WatchlistController::class, 'update'])->name('update');
+    Route::patch('/{watchlistItem}/adjust', [WatchlistController::class, 'adjust'])->name('adjust');
+    Route::post('/{watchlistItem}/checklist', [WatchlistController::class, 'addToChecklist'])->name('checklist');
+    Route::delete('/{watchlistItem}', [WatchlistController::class, 'destroy'])->name('destroy');
+});
+
 require __DIR__.'/auth.php';
