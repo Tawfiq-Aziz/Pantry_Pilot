@@ -1,4 +1,5 @@
 import Dropdown from '@/Components/Dropdown';
+import MoreNavigation from '@/Components/MoreNavigation';
 import NavLink from '@/Components/NavLink';
 import ResponsiveNavLink from '@/Components/ResponsiveNavLink';
 import { Link, usePage } from '@inertiajs/react';
@@ -9,40 +10,38 @@ const navigation = [
     ['Pantry', 'pantry.index'],
     ['Groceries', 'checklist.index'],
     ['Meal Calendar', 'meal-calendar.page'],
-    ['Meal Journal', 'meal-journal.page'],
-    ['Serving Calculator', 'serving-calculator'],
-    ['Cooking Timer', 'cooking-timer'],
-    ['Barcode', 'barcode.index'],
-    ['Watchlist', 'watchlist.index'],
     ['Recipes', 'recipes.index'],
-    ['Cuisine Explorer', 'recipes.cuisine'],
-    ['Personal Recipe Book', 'recipes.book'],
 ] as const;
 
 function Navigation({ mobile = false }) {
     const Item = mobile ? ResponsiveNavLink : NavLink;
-    return navigation.map(([label, name]) => {
-        const active =
-            route().current(name) ||
-            (name === 'checklist.index' &&
-                route().current('checklist.reports')) ||
-            (name === 'recipes.index' &&
-                [
-                    'recipes.search',
-                    'recipes.details',
-                    'recipes.random',
-                ].includes(route().current() ?? ''));
-        return (
-            <Item
-                key={name}
-                href={route(name)}
-                active={active}
-                aria-current={active ? 'page' : undefined}
-            >
-                {label}
-            </Item>
-        );
-    });
+    return (
+        <>
+            {navigation.map(([label, name]) => {
+                const active =
+                    route().current(name) ||
+                    (name === 'checklist.index' &&
+                        route().current('checklist.reports')) ||
+                    (name === 'recipes.index' &&
+                        [
+                            'recipes.search',
+                            'recipes.details',
+                            'recipes.random',
+                        ].includes(route().current() ?? ''));
+                return (
+                    <Item
+                        key={name}
+                        href={route(name)}
+                        active={active}
+                        aria-current={active ? 'page' : undefined}
+                    >
+                        {label}
+                    </Item>
+                );
+            })}
+            <MoreNavigation mobile={mobile} />
+        </>
+    );
 }
 
 export default function Authenticated({
@@ -80,12 +79,12 @@ export default function Authenticated({
                                 </Link>
                             </div>
 
-                            <div className="ml-8 hidden gap-4 whitespace-nowrap xl:flex 2xl:gap-6">
+                            <div className="ml-8 hidden gap-4 whitespace-nowrap lg:flex xl:gap-8">
                                 <Navigation />
                             </div>
                         </div>
 
-                        <div className="hidden xl:flex xl:items-center">
+                        <div className="hidden lg:flex lg:items-center">
                             <div className="relative ms-3">
                                 <Dropdown>
                                     <Dropdown.Trigger>
@@ -132,7 +131,7 @@ export default function Authenticated({
                             </div>
                         </div>
 
-                        <div className="-me-2 flex items-center xl:hidden">
+                        <div className="-me-2 flex items-center lg:hidden">
                             <button
                                 aria-label="Toggle navigation"
                                 aria-expanded={showingNavigationDropdown}
@@ -180,7 +179,7 @@ export default function Authenticated({
                 <div
                     className={
                         (showingNavigationDropdown ? 'block' : 'hidden') +
-                        ' xl:hidden'
+                        ' lg:hidden'
                     }
                 >
                     <div className="space-y-1 pb-3 pt-2">
