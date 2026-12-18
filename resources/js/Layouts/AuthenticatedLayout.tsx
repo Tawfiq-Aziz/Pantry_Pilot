@@ -13,7 +13,7 @@ const navigation = [
     ['Serving Calculator', 'serving-calculator'],
     ['Cooking Timer', 'cooking-timer'],
     ['Barcode', 'barcode.index'],
-    
+    ['Watchlist', 'watchlist.index'],
     ['Recipes', 'recipes.index'],
     ['Cuisine Explorer', 'recipes.cuisine'],
     ['Personal Recipe Book', 'recipes.book'],
