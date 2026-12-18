@@ -9,6 +9,7 @@ use App\Http\Controllers\SavedRecipeController;
 use App\Http\Controllers\ShoppingWeatherController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
+use App\Http\Controllers\BarcodeLookupController;
 
 // Redirect root to login
 Route::get('/', function () {
@@ -110,5 +111,9 @@ Route::middleware(['auth', 'verified'])->prefix('budget')->name('budget.')->grou
     Route::put('/items/{budgetItem}', [GroceryBudgetController::class, 'updateItem'])->name('items.update');
     Route::delete('/items/{budgetItem}', [GroceryBudgetController::class, 'destroyItem'])->name('items.destroy');
 });
-
+// Barcode Product Lookup Routes (Open Food Facts)
+Route::middleware(['auth', 'verified'])->prefix('barcode')->name('barcode.')->group(function () {
+    Route::get('/', [BarcodeLookupController::class, 'index'])->name('index');
+    Route::get('/lookup', [BarcodeLookupController::class, 'lookup'])->name('lookup');
+});
 require __DIR__.'/auth.php';
