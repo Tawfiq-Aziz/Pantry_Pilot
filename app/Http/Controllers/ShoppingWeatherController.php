@@ -12,7 +12,8 @@ use UnexpectedValueException;
 
 class ShoppingWeatherController extends Controller
 {
-    private function load(string $url, array $params, int $seconds): array
+    	#Fetches and caches API data.
+    private function load(string $url, array $params, int $seconds): array # api url, query params, cache seconds
     {
         $key = 'shopping-weather:'.hash('sha256', $url.json_encode($params));
 
