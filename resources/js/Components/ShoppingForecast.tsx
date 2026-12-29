@@ -13,6 +13,49 @@ type Day = {
 type Forecast = { days: Day[]; best: number | null };
 const action = 'text-sm font-semibold text-green-700 hover:underline';
 
+async function loadForecast(city: City, signal: AbortSignal) {
+    const { latitude, longitude } = city;
+    const options = { signal, timeout: 12000 };
+    try {
+        return await axios.get<Forecast>(route('weather.forecast'), {
+            ...options,
+            params: { latitude, longitude },
+        });
+    } catch (error) {
+        if (
+            !axios.isAxiosError(error) ||
+            signal.aborted ||
+            !(error.response?.status === 503 || error.code === 'ECONNABORTED')
+        ) {
+            throw error;
+        }
+    }
+
+    // Use the same public provider if the server cannot retrieve the forecast.
+    const query = new URLSearchParams({
+        latitude: latitude.toFixed(3),
+        longitude: longitude.toFixed(3),
+        timezone: 'auto',
+        forecast_days: '5',
+        hourly: 'precipitation_probability,precipitation,apparent_temperature,wind_speed_10m,weather_code',
+    });
+    const response = await fetch(
+        'https://api.open-meteo.com/v1/forecast?' + query,
+        {
+            signal: AbortSignal.any([signal, AbortSignal.timeout(12000)]),
+            credentials: 'omit',
+            referrerPolicy: 'no-referrer',
+        },
+    );
+    if (!response.ok) throw new Error('Forecast unavailable');
+    const { timezone, hourly } = await response.json();
+    return axios.post<Forecast>(
+        route('weather.recommend'),
+        { timezone, hourly },
+        options,
+    );
+}
+
 function savedCity(key: string): City | null {
     try {
         const city = JSON.parse(localStorage.getItem(key) ?? 'null');
@@ -119,19 +162,12 @@ export default function ShoppingForecast({
     useEffect(() => {
         if (!city) return;
         const controller = new AbortController();
-        async function load() {
+        async function load(location: City) {
             setFailed(false);
             try {
-                const { data } = await axios.get<Forecast>(
-                    route('weather.forecast'),
-                    {
-                        params: {
-                            latitude: city?.latitude,
-                            longitude: city?.longitude,
-                        },
-                        signal: controller.signal,
-                        timeout: 12000,
-                    },
+                const { data } = await loadForecast(
+                    location,
+                    controller.signal,
                 );
                 if (!data.days?.length) throw new Error();
                 setForecast(data);
@@ -142,8 +178,8 @@ export default function ShoppingForecast({
                 }
             }
         }
-        load();
-        const timer = setInterval(load, 15 * 60 * 1000);
+        load(city);
+        const timer = setInterval(() => load(city), 15 * 60 * 1000);
         return () => {
             controller.abort();
             clearInterval(timer);

@@ -8,6 +8,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use UnexpectedValueException;
 
 class ShoppingWeatherController extends Controller
@@ -63,8 +64,32 @@ class ShoppingWeatherController extends Controller
             ], 3600);
 
             return response()->json($planner->recommend($data));
-        } catch (ConnectionException|RequestException|UnexpectedValueException) {
+        } catch (ConnectionException|RequestException|UnexpectedValueException $error) {
+            Log::warning('Shopping forecast failed', [
+                'type' => $error::class,
+                'upstream_status' => $error instanceof RequestException ? $error->response->status() : null,
+            ]);
             return response()->json(['message' => 'Forecast unavailable.'], 503);
+        }
+    }
+
+    // Score the browser's forecast for this request only. Never cache user-supplied data.
+    public function recommend(Request $request, ShoppingForecast $planner)
+    {
+        $rules = [
+            'timezone' => 'required|timezone',
+            'hourly.time' => 'required|array|list|max:125',
+            'hourly.time.*' => 'required|date_format:Y-m-d\TH:i',
+        ];
+        foreach (['precipitation_probability', 'precipitation', 'apparent_temperature', 'wind_speed_10m', 'weather_code'] as $field) {
+            $rules["hourly.$field"] = 'required|array|list|max:125';
+            $rules["hourly.$field.*"] = 'nullable|numeric|between:-1000,10000';
+        }
+
+        try {
+            return response()->json($planner->recommend($request->validate($rules)));
+        } catch (UnexpectedValueException) {
+            return response()->json(['message' => 'No usable forecast windows.'], 422);
         }
     }
 }

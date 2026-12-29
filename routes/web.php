@@ -103,6 +103,7 @@ Route::middleware(['auth', 'verified'])->prefix('checklist')->name('checklist.')
 Route::middleware(['auth', 'verified', 'throttle:60,1'])->prefix('checklist/weather')->name('weather.')->group(function () {
     Route::get('/cities', [ShoppingWeatherController::class, 'cities'])->name('cities');
     Route::get('/forecast', [ShoppingWeatherController::class, 'forecast'])->name('forecast');
+    Route::post('/recommend', [ShoppingWeatherController::class, 'recommend'])->name('recommend');
 });
 
 // Grocery Budget Planner Routes

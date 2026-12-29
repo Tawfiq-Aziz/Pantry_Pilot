@@ -14,7 +14,9 @@ class ShoppingWeatherTest extends TestCase
     public function test_access_validation_and_city_results(): void
     {
         $this->getJson('/checklist/weather/cities?q=Dhaka')->assertUnauthorized();
+        $this->postJson('/checklist/weather/recommend')->assertUnauthorized();
         $this->actingAs(User::factory()->create());
+        $this->postJson('/checklist/weather/recommend', ['timezone' => 'unknown'])->assertUnprocessable();
         $this->getJson('/checklist/weather/forecast?latitude=99&longitude=0')->assertUnprocessable();
         Http::fake(['*' => Http::response(['results' => [['name' => 'Dhaka', 'country' => 'Bangladesh', 'latitude' => 23, 'longitude' => 90]]])]);
         $this->getJson('/checklist/weather/cities?q=Dhaka')->assertJsonPath('0.label', 'Dhaka, Bangladesh');
@@ -35,6 +37,9 @@ class ShoppingWeatherTest extends TestCase
         }
         Http::fake(['*' => Http::response(['timezone' => 'Asia/Dhaka', 'hourly' => $hourly])]);
         $url = '/checklist/weather/forecast?latitude=23&longitude=90';
+        $this->postJson('/checklist/weather/recommend', ['timezone' => 'Asia/Dhaka', 'hourly' => $hourly])
+            ->assertOk()->assertJsonPath('days.0.window', '12:00–14:00')->assertJsonPath('best', 0);
+        Http::assertNothingSent();
         $this->getJson($url)->assertOk()->assertJsonPath('days.0.day', 'Today')
             ->assertJsonPath('days.0.window', '12:00–14:00')->assertJsonPath('best', 0);
         $this->travel(3)->hours();
