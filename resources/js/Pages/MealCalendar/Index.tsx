@@ -1,4 +1,5 @@
-
+import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
+import { Head } from '@inertiajs/react';
 import React, { useEffect, useState } from 'react';
 import axios from 'axios';
 
@@ -13,6 +14,15 @@ interface Meal {
 const mealTypes = ['Breakfast', 'Lunch', 'Dinner'];
 
 export default function Index() {
+    return (
+        <AuthenticatedLayout>
+            <Head title="Meal Calendar" />
+            <MealCalendar />
+        </AuthenticatedLayout>
+    );
+}
+
+function MealCalendar() {
     const [meals, setMeals] = useState<Meal[]>([]);
     const [currentDate, setCurrentDate] = useState(new Date());
     const [selectedDate, setSelectedDate] = useState('');
