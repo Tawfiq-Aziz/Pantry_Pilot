@@ -13,6 +13,20 @@ class GroceryPlannerTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_grocery_apis_require_authentication_and_ignore_other_user_ids(): void
+    {
+        $owner = User::factory()->create();
+        GroceryItem::create(['user_id' => $owner->id, 'name' => 'Milk', 'expected_price' => 2]);
+        $other = User::factory()->create();
+        foreach (['/api/checklist', '/api/budget'] as $path) {
+            $this->getJson($path.'?user_id='.$owner->id)->assertUnauthorized();
+        }
+        $this->actingAs($other);
+        foreach (['/api/checklist', '/api/budget'] as $path) {
+            $this->getJson($path.'?user_id='.$owner->id)->assertOk()->assertJsonCount(0, 'items');
+        }
+    }
+
     public function test_checklist_and_budget_share_one_trip(): void
     {
         $this->withoutVite()->actingAs(User::factory()->create());
