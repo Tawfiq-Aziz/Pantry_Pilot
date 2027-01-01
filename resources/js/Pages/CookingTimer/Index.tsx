@@ -1,6 +1,12 @@
 import AuthenticatedLayout from '@/Layouts/AuthenticatedLayout';
-import { Head } from '@inertiajs/react';
+import { Head, router, useForm } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
+
+type TimerPreset = {
+    id: number;
+    name: string;
+    duration_seconds: number;
+};
 
 const formatTime = (totalSeconds: number) => {
     const minutes = Math.floor(totalSeconds / 60);
@@ -11,7 +17,7 @@ const formatTime = (totalSeconds: number) => {
 const inputClass =
     'w-full rounded-md border border-gray-300 px-3 py-2 text-center text-lg tabular-nums focus:border-green-600 focus:ring-green-600';
 
-export default function Index() {
+export default function Index({ presets }: { presets: TimerPreset[] }) {
     const [minutes, setMinutes] = useState('5');
     const [seconds, setSeconds] = useState('0');
     const [remainingSeconds, setRemainingSeconds] = useState(0);
@@ -27,6 +33,7 @@ export default function Index() {
             ? 'unsupported'
             : Notification.permission,
     );
+    const presetForm = useForm({ name: '', duration_seconds: 1 });
 
     const configuredSeconds = Number(minutes) * 60 + Number(seconds);
     const displayedSeconds = hasStarted
@@ -112,6 +119,31 @@ export default function Index() {
         setRemainingSeconds(0);
         setCompleted(false);
         setError('');
+    };
+
+    const startPreset = (preset: TimerPreset) => {
+        const duration = preset.duration_seconds;
+        setMinutes(String(Math.floor(duration / 60)));
+        setSeconds(String(duration % 60));
+        setRemainingSeconds(duration);
+        setDeadline(Date.now() + duration * 1000);
+        setHasStarted(true);
+        setCompleted(false);
+        setError('');
+        setIsRunning(true);
+    };
+
+    const savePreset = (event: React.FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        presetForm
+            .transform((data) => ({
+                ...data,
+                duration_seconds: configuredSeconds,
+            }));
+        presetForm.post('/cooking-timer/presets', {
+            preserveScroll: true,
+            onSuccess: () => presetForm.reset('name'),
+        });
     };
 
     const enableNotifications = async () => {
@@ -273,6 +305,87 @@ export default function Index() {
                                 Desktop notifications are blocked in your
                                 browser.
                             </p>
+                        )}
+                    </section>
+
+                    <section className="rounded-md border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
+                        <h2 className="text-lg font-semibold text-gray-900">
+                            Saved timer presets
+                        </h2>
+
+                        <form
+                            onSubmit={savePreset}
+                            className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end"
+                        >
+                            <label className="flex-1 text-sm font-medium text-gray-700">
+                                Food name
+                                <input
+                                    type="text"
+                                    maxLength={255}
+                                    value={presetForm.data.name}
+                                    onChange={(event) =>
+                                        presetForm.setData('name', event.target.value)
+                                    }
+                                    className="mt-1 w-full rounded-md border border-gray-300 px-3 py-2 focus:border-green-600 focus:ring-green-600"
+                                />
+                            </label>
+                            <button
+                                type="submit"
+                                disabled={presetForm.processing}
+                                className="rounded-md bg-green-700 px-5 py-2.5 font-semibold text-white hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                            >
+                                Save current timer
+                            </button>
+                        </form>
+                        {(presetForm.errors.name || presetForm.errors.duration_seconds) && (
+                            <p role="alert" className="mt-2 text-sm text-red-700">
+                                {presetForm.errors.name || presetForm.errors.duration_seconds}
+                            </p>
+                        )}
+
+                        {presets.length === 0 ? (
+                            <p className="mt-5 text-sm text-gray-500">
+                                No saved timer presets yet.
+                            </p>
+                        ) : (
+                            <ul className="mt-5 divide-y divide-gray-200">
+                                {presets.map((preset) => (
+                                    <li
+                                        key={preset.id}
+                                        className="flex flex-wrap items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                                    >
+                                        <div>
+                                            <p className="font-medium text-gray-900">
+                                                {preset.name}
+                                            </p>
+                                            <p className="font-mono text-sm tabular-nums text-gray-500">
+                                                {formatTime(preset.duration_seconds)}
+                                            </p>
+                                        </div>
+                                        <div className="flex gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={() => startPreset(preset)}
+                                                className="rounded-md bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2"
+                                            >
+                                                Start
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={() =>
+                                                    router.delete(
+                                                        `/cooking-timer/presets/${preset.id}`,
+                                                        { preserveScroll: true },
+                                                    )
+                                                }
+                                                className="rounded-md border border-gray-300 px-4 py-2 text-sm font-semibold text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2"
+                                            >
+                                                Delete
+                                            </button>
+                                        </div>
+                                    </li>
+                                ))}
+                            </ul>
                         )}
                     </section>
                 </div>

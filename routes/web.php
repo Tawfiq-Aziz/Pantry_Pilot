@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 use App\Http\Controllers\BarcodeLookupController;
 use App\Http\Controllers\WatchlistController;
+use App\Http\Controllers\CookingTimerPresetController;
 
 
 // Redirect root to login
@@ -37,9 +38,17 @@ Route::get('/serving-calculator', function () {
     return Inertia::render('ServingCalculator/Index');
 })->middleware(['auth', 'verified'])->name('serving-calculator');
 
-Route::get('/cooking-timer', function () {
-    return Inertia::render('CookingTimer/Index');
-})->middleware(['auth', 'verified'])->name('cooking-timer');
+Route::get('/cooking-timer', [CookingTimerPresetController::class, 'index'])
+    ->middleware(['auth', 'verified'])
+    ->name('cooking-timer');
+
+Route::middleware(['auth', 'verified'])
+    ->prefix('cooking-timer/presets')
+    ->name('cooking-timer.presets.')
+    ->group(function () {
+        Route::post('/', [CookingTimerPresetController::class, 'store'])->name('store');
+        Route::delete('/{presetId}', [CookingTimerPresetController::class, 'destroy'])->name('destroy');
+    });
 
 // Recipe Routes
 Route::middleware(['auth', 'verified'])->group(function () {
